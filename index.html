@@ -6047,14 +6047,15 @@ taskForm.addEventListener("submit", async event => {
 
   const title = taskInput.value.trim();
   if (!title) return;
+  
+  const taskDeadline = taskDate.value || localDate();
+  taskDate.value = taskDeadline;
+
   let priority = taskPriority.value;
 
-if (priority === "auto") {
-  if (!taskDate.value) {
-    priority = "low";
-  } else {
+  if (priority === "auto") {
     const daysUntilDue = Math.ceil(
-      (new Date(taskDate.value + "T12:00:00") -
+      (new Date(taskDeadline + "T12:00:00") -
        new Date(localDate() + "T12:00:00")) / 86400000
     );
 
@@ -6062,7 +6063,7 @@ if (priority === "auto") {
       daysUntilDue <= 1 ? "high" :
       daysUntilDue <= 3 ? "medium" : "low";
   }
-}
+
 
   try {
     showToast("Reading your lesson file... 📖");
@@ -6138,7 +6139,7 @@ if (alreadyExists) {
       id: game.nextId++,
       title,
       fileName: file.name,
-      date: taskDate.value,
+      date: taskDeadline,
       priority,
       done: false,
       rewarded: false,
