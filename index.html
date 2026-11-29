@@ -3770,35 +3770,11 @@ document.getElementById("newMotivationBtn").addEventListener("click", function()
 
 renderDailyMotivation();
 
+
 function renderTasks() {
   const dashboard = document.getElementById("dashboardTasks");
   const all = document.getElementById("allTasks");
   const filter = document.getElementById("taskFilter").value;
-
-  const incomplete = game.tasks
-  .filter(task => !task.done)
-  .slice()
-  .sort((a, b) => {
-    const priorityOrder = {
-      high: 0,
-      medium: 1,
-      low: 2
-    };
-
-    return (priorityOrder[a.priority] ?? 2) -
-           (priorityOrder[b.priority] ?? 2);
-  });
-  dashboard.innerHTML = incomplete.length
-    ? incomplete.slice(0,4).map(taskMarkup).join("")
-    : '<div class="empty">🌱 No pending missions! Add a task to begin your next adventure.</div>';
-
-  const filtered = game.tasks.filter(task =>
-    filter === "all" || (filter === "active" && !task.done) ||
-    (filter === "done" && task.done)
-).slice().sort((a, b) => {
-  const statusOrder = Number(a.done) - Number(b.done);
-
-  if (statusOrder !== 0) return statusOrder;
 
   const priorityOrder = {
     high: 0,
@@ -3806,9 +3782,62 @@ function renderTasks() {
     low: 2
   };
 
-  return (priorityOrder[a.priority] ?? 2) -
-         (priorityOrder[b.priority] ?? 2);
-});
+  function sortTasksByUrgency(tasks) {
+    return tasks.slice().sort((a, b) => {
+      const today = localDate();
+
+      function deadlineOrder(task) {
+        if (!task.date) return 3;
+        if (task.date < today) return 0;
+        if (task.date === today) return 1;
+        return 2;
+      }
+
+      const deadlineDifference =
+        deadlineOrder(a) - deadlineOrder(b);
+
+      if (deadlineDifference !== 0) {
+        return deadlineDifference;
+      }
+
+      if (a.date && b.date && a.date !== b.date) {
+        return a.date.localeCompare(b.date);
+      }
+
+      return (priorityOrder[a.priority] ?? 2) -
+             (priorityOrder[b.priority] ?? 2);
+    });
+  }
+
+  const incomplete = sortTasksByUrgency(
+    game.tasks.filter(task => !task.done)
+  );
+
+  dashboard.innerHTML = incomplete.length
+    ? incomplete.slice(0, 4).map(taskMarkup).join("")
+    : '<div class="empty">🌱 No pending missions! Add a task to begin your next adventure.</div>';
+
+  const filteredTasks = game.tasks.filter(task =>
+    filter === "all" ||
+    (filter === "active" && !task.done) ||
+    (filter === "done" && task.done)
+  );
+
+  const filtered = filteredTasks
+    .slice()
+    .sort((a, b) => Number(a.done) - Number(b.done))
+    .reduce((sorted, task) => {
+      const group = sorted[sorted.length - 1];
+
+      if (!group || group[0].done !== task.done) {
+        sorted.push([task]);
+      } else {
+        group.push(task);
+      }
+
+      return sorted;
+    }, [])
+    .flatMap(group => sortTasksByUrgency(group));
 
   all.innerHTML = filtered.length
     ? filtered.map(taskMarkup).join("")
@@ -3821,6 +3850,7 @@ function renderTasks() {
     game.tasks.filter(task => task.done).length + " completed · " +
     incomplete.length + " remaining · " + game.tasks.length + " total";
 }
+  
 
 // ===============================
 // DAILY QUESTS
