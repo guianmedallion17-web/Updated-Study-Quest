@@ -3208,6 +3208,7 @@ function newGame() {
     quizBest: 0,
     quizCorrect: 0,
     quizAnswered: [],
+    achievementRewards: [],
     lastLoginDate: localDate()
   };
 }
@@ -3271,13 +3272,17 @@ function prepareGameData(saved) {
       ? [...new Set(saved.questClaims.filter(item => typeof item === "string"))]
       : [],
     quizAnswered: Array.isArray(saved.quizAnswered)
-      ? saved.quizAnswered.filter(item =>
-          item &&
-          typeof item === "object" &&
-          typeof item.correct === "boolean" &&
-          typeof item.date === "string"
-        )
-      : []
+  ? saved.quizAnswered.filter(item =>
+      item &&
+      typeof item === "object" &&
+      typeof item.correct === "boolean" &&
+      typeof item.date === "string"
+    )
+  : [],
+
+achievementRewards: Array.isArray(saved.achievementRewards)
+  ? [...new Set(saved.achievementRewards.filter(item => typeof item === "string"))]
+  : []
   };
 }
 
@@ -5841,28 +5846,70 @@ document.getElementById("timerPause2").addEventListener("click",() =>
 // ACHIEVEMENTS
 // ===============================
 const achievements = [
-  {id:"first",icon:"🌱",name:"First Steps",desc:"Complete your first task.",test:()=>game.completedTotal>=1},
-  {id:"five",icon:"📚",name:"Bookworm",desc:"Complete 5 tasks.",test:()=>game.completedTotal>=5},
-  {id:"ten",icon:"🎓",name:"Dedicated Scholar",desc:"Complete 10 tasks.",test:()=>game.completedTotal>=10},
-  {id:"level3",icon:"⭐",name:"Rising Star",desc:"Reach Level 3.",test:()=>getLevel()>=3},
-  {id:"level5",icon:"🏆",name:"High Achiever",desc:"Reach Level 5.",test:()=>getLevel()>=5},
-  {id:"focus",icon:"🎯",name:"Deep Focus",desc:"Complete a focus session.",test:()=>game.focusSessions>=1},
-  {id:"quiz",icon:"🧠",name:"Quick Thinker",desc:"Answer 5 quiz questions correctly.",test:()=>game.quizCorrect>=5},
-  {id:"xp",icon:"⚡",name:"XP Collector",desc:"Earn 250 XP.",test:()=>game.xp>=250},
-  {id:"quests",icon:"⚔",name:"Quest Hunter",desc:"Claim all daily quests in one day.",test:()=>game.questClaims.length>=3}
+  {id:"first",icon:"🌱",name:"First Steps",desc:"Complete your first task.",reward:10,test:()=>game.completedTotal>=1},
+  {id:"five",icon:"📚",name:"Bookworm",desc:"Complete 5 tasks.",reward:20,test:()=>game.completedTotal>=5},
+  {id:"ten",icon:"🎓",name:"Dedicated Scholar",desc:"Complete 10 tasks.",reward:30,test:()=>game.completedTotal>=10},
+  {id:"level3",icon:"⭐",name:"Rising Star",desc:"Reach Level 3.",reward:25,test:()=>getLevel()>=3},
+  {id:"level5",icon:"🏆",name:"High Achiever",desc:"Reach Level 5.",reward:50,test:()=>getLevel()>=5},
+  {id:"focus",icon:"🎯",name:"Deep Focus",desc:"Complete a focus session.",reward:15,test:()=>game.focusSessions>=1},
+  {id:"quiz",icon:"🧠",name:"Quick Thinker",desc:"Answer 5 quiz questions correctly.",reward:20,test:()=>game.quizCorrect>=5},
+  {id:"xp",icon:"⚡",name:"XP Collector",desc:"Earn 250 XP.",reward:30,test:()=>game.xp>=250},
+  {id:"quests",icon:"⚔",name:"Quest Hunter",desc:"Claim all daily quests in one day.",reward:25,test:()=>game.questClaims.length>=3}
 ];
 
 function renderAchievements() {
+  let newlyRewarded = [];
+  let hasNewReward = true;
+
+  // Check repeatedly in case EXP unlocks another achievement.
+  while (hasNewReward) {
+    hasNewReward = false;
+
+    for (const achievement of achievements) {
+      if (
+        !game.achievementRewards.includes(achievement.id) &&
+        achievement.test()
+      ) {
+        game.achievementRewards.push(achievement.id);
+        game.xp = safeProgressNumber(game.xp) + achievement.reward;
+
+        newlyRewarded.push(achievement);
+        hasNewReward = true;
+      }
+    }
+  }
+
+  // Save rewards so they cannot be claimed twice.
+  if (newlyRewarded.length > 0) {
+    const totalReward = newlyRewarded.reduce(
+      (total, achievement) => total + achievement.reward,
+      0
+    );
+
+    save();
+    showToast(
+      `🏆 ${newlyRewarded.length} achievement(s) unlocked! +${totalReward} XP!`
+    );
+  }
+
   const unlocked = achievements.filter(a => a.test());
-  document.getElementById("badgeCount").textContent = unlocked.length + "/" + achievements.length;
+
+  document.getElementById("badgeCount").textContent =
+    unlocked.length + "/" + achievements.length;
+
   document.getElementById("badgeXP").textContent = game.xp;
+
   document.getElementById("achievementGrid").innerHTML = achievements.map(a =>
     `<div class="badge-card ${a.test() ? "" : "locked"}">
       <div class="badge-icon">${a.test() ? a.icon : "🔒"}</div>
-      <strong>${a.name}</strong><p>${a.test() ? "Achievement unlocked!" : a.desc}</p>
+      <strong>${a.name}</strong>
+      <p>${a.test()
+        ? `Achievement unlocked! +${a.reward} XP earned`
+        : `${a.desc} Reward: +${a.reward} XP`}</p>
     </div>`
   ).join("");
 }
+
 
 // ===============================
 // PROFILE AND SETTINGS
