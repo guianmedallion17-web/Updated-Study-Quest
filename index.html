@@ -7737,12 +7737,12 @@ document.getElementById("newRecoveryPasswordForm")
       return;
     }
 
-    const oldPassword = recoveryAccount.password;
+    const accountToUpdate = recoveryAccount;
+    const oldPassword = accountToUpdate.password;
+    const recoveredEmail = accountToUpdate.email;
 
-        try {
-      const recoveredEmail = recoveryAccount.email;
-
-      recoveryAccount.password = newPassword;
+    try {
+      accountToUpdate.password = newPassword;
       saveAccounts();
 
       resetRecoveryState();
@@ -7760,20 +7760,10 @@ document.getElementById("newRecoveryPasswordForm")
       );
 
     } catch (error) {
-      if (recoveryAccount) {
-        recoveryAccount.password = oldPassword;
-      }
+      accountToUpdate.password = oldPassword;
 
       console.error("Password recovery failed:", error);
-      showRecoveryMessage(
-        "Unable to save your new password. Please try again."
-      );
-        }
 
-  } catch (error) {
-      recoveryAccount.password = oldPassword;
-
-      console.error("Password recovery failed:", error);
       showRecoveryMessage(
         "Unable to save your new password. Please try again."
       );
