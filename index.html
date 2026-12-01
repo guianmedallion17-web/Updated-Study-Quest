@@ -2239,30 +2239,30 @@ body.auth-locked .global-study-companion {
   </div>
 
   <div class="stats">
-    <div class="card stat">
+<div class="card stat" data-dashboard-view="achievements">
       <div class="stat-top"><span class="stat-label">TOTAL EXPERIENCE</span><span class="stat-icon">⚡</span></div>
       <div class="stat-value" id="xpStat">0 XP</div>
       <div class="muted">Your effort adds up</div>
     </div>
-    <div class="card stat">
+    <div class="card stat" data-dashboard-view="achievements">
       <div class="stat-top"><span class="stat-label">CURRENT LEVEL</span><span class="stat-icon">🏆</span></div>
       <div class="stat-value" id="levelStat">Level 1</div>
       <div class="progress-track"><div class="progress-fill" id="levelBar"></div></div>
       <div class="muted" id="levelProgress">0 / 100 XP to next level</div>
     </div>
-    <div class="card stat">
+    <div class="card stat" data-dashboard-view="tasks">
       <div class="stat-top"><span class="stat-label">TASKS COMPLETED</span><span class="stat-icon">✓</span></div>
       <div class="stat-value" id="taskStat">0</div>
       <div class="muted">One win at a time</div>
     </div>
-    <div class="card stat">
+    <div class="card stat" data-dashboard-view="focus">
       <div class="stat-top"><span class="stat-label">FOCUS SESSIONS</span><span class="stat-icon">◷</span></div>
       <div class="stat-value" id="focusStat">0</div>
       <div class="muted">Deep work pays off</div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:24px">
+<div class="card" data-dashboard-view="leaderboard" style="margin-top:24px">
     <div class="section-heading">
       <div>
         <h2>🏆 Student Leaderboard</h2>
@@ -2277,7 +2277,7 @@ body.auth-locked .global-study-companion {
   </div>
 
   
-  <div class="card" id="taskReminderCard" style="margin-bottom:24px;display:none">
+<div class="card" id="taskReminderCard" data-dashboard-view="tasks" style="margin-bottom:24px;display:none">
     <div class="section-heading">
       <div>
         <h2>🔔 Task Reminders</h2>
@@ -2289,7 +2289,7 @@ body.auth-locked .global-study-companion {
   
   <div class="dashboard-grid">
     <div class="column">
-      <div class="card">
+      <div class="card" data-dashboard-view="tasks">
         <div class="section-heading">
           <div><h2>📚 Your Missions</h2><p>Your next small wins start here.</p></div>
           <button class="btn btn-outline" id="allTasksBtn">View all</button>
@@ -2298,7 +2298,7 @@ body.auth-locked .global-study-companion {
         <p class="muted">Complete a task to earn XP. Each task rewards XP only once.</p>
       </div>
 
-      <div class="card">
+      <div class="card" data-dashboard-view="quests">
         <div class="section-heading">
           <div><h2>⚔ Daily Quests</h2><p>Bonus rewards for building good habits.</p></div>
           <button class="btn btn-outline" id="allQuestsBtn">View all</button>
@@ -2308,7 +2308,7 @@ body.auth-locked .global-study-companion {
     </div>
 
     <div class="column">
-      <div class="card">
+      <div class="card" data-dashboard-view="garden">
         <div class="section-heading">
           <div><h2>🌱 Your Knowledge Garden</h2><p>Grow your garden as you progress.</p></div>
           <button class="btn btn-outline" id="gardenBtn">Visit</button>
@@ -2317,7 +2317,7 @@ body.auth-locked .global-study-companion {
         <p class="garden-caption" id="gardenCaption">Earn XP to unlock more plants.</p>
       </div>
 
-      <div class="card">
+      <div class="card" data-dashboard-view="focus">
         <div class="section-heading">
           <div><h2>⏱ Focus Room</h2><p>One session at a time.</p></div>
           <span class="stat-icon">🎯</span>
