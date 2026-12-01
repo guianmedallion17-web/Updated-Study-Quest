@@ -3935,9 +3935,13 @@ function renderTasks() {
   bindTaskActions(dashboard);
   bindTaskActions(all);
 
+  
   document.getElementById("taskSummary").textContent =
     game.tasks.filter(task => task.done).length + " completed · " +
     incomplete.length + " remaining · " + game.tasks.length + " total";
+
+  renderTaskReminders();
+
 }
   
 
