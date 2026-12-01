@@ -1944,10 +1944,83 @@ body.auth-locked .global-study-companion {
       <button type="submit" class="auth-submit">Log In</button>
 
       <div class="auth-switch">
-        Don't have an account?
-        <button type="button" id="showRegister">Create Account</button>
+  <button type="button" id="showForgotPassword">
+    Forgot Password?
+  </button>
       </div>
+
+      <div id="forgotPasswordPanel" class="auth-form" hidden>
+  <h2>Forgot Password?</h2>
+  <p class="muted">Recover your StudyQuest account by following the steps below.</p>
+
+  <form id="recoveryEmailForm">
+    <label>
+      Registered Email Address
+      <input
+        type="email"
+        id="recoveryEmail"
+        placeholder="Enter your registered email"
+        required
+      >
+    </label>
+    <button type="submit" class="auth-submit">Generate Verification Code</button>
+  </form>
+
+  <div id="recoveryCodeSection" hidden>
+    <p class="muted">Your verification code is:</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <strong id="recoveryCodeDisplay" style="font-size:26px;letter-spacing:5px"></strong>
+      <button type="button" class="btn" id="copyRecoveryCodeBtn">Copy Code</button>
+    </div>
+
+    <p class="muted" id="recoveryExpiryText">
+      This code expires in 5 minutes.
+    </p>
+
+    <form id="verifyRecoveryCodeForm">
+      <label>
+        Enter Verification Code
+        <input
+          type="text"
+          id="recoveryCodeInput"
+          placeholder="Enter 6-digit code"
+          inputmode="numeric"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          required
+        >
+      </label>
+      <button type="submit" class="auth-submit">Verify Code</button>
     </form>
+
+    <button type="button" class="btn" id="resendRecoveryCodeBtn">
+      Generate New Code
+    </button>
+  </div>
+
+  <form id="newRecoveryPasswordForm" hidden>
+    <label>
+      New Password
+      <input type="password" id="newRecoveryPassword"
+        minlength="6" maxlength="128" required
+        placeholder="Enter new password">
+    </label>
+    <label>
+      Confirm New Password
+      <input type="password" id="confirmRecoveryPassword"
+        minlength="6" maxlength="128" required
+        placeholder="Confirm new password">
+    </label>
+    <button type="submit" class="auth-submit">Save New Password</button>
+  </form>
+
+  <p id="recoveryMessage" class="auth-message"></p>
+
+  <div class="auth-switch">
+    Remembered your password?
+    <button type="button" id="backToLoginBtn">Back to Login</button>
+  </div>
+</div>
 
     <form id="registerForm" class="auth-form" hidden>
       <h2>Create Your Account</h2>
@@ -7434,6 +7507,266 @@ document.getElementById("showRegister").addEventListener("click", () => {
 document.getElementById("showLogin").addEventListener("click", () => {
   showAuthForm("login");
 });
+
+  // STUDYQUEST FORGOT PASSWORD - SIMULATED RECOVERY
+
+let recoveryAccount = null;
+let recoveryCode = "";
+let recoveryExpiry = 0;
+let recoveryAttempts = 0;
+let recoveryVerified = false;
+
+const forgotPasswordPanel =
+  document.getElementById("forgotPasswordPanel");
+
+function resetRecoveryState() {
+  recoveryAccount = null;
+  recoveryCode = "";
+  recoveryExpiry = 0;
+  recoveryAttempts = 0;
+  recoveryVerified = false;
+
+  document.getElementById("recoveryEmailForm").reset();
+  document.getElementById("verifyRecoveryCodeForm").reset();
+  document.getElementById("newRecoveryPasswordForm").reset();
+
+  document.getElementById("recoveryCodeSection").hidden = true;
+  document.getElementById("newRecoveryPasswordForm").hidden = true;
+  document.getElementById("recoveryMessage").textContent = "";
+  document.getElementById("recoveryCodeDisplay").textContent = "";
+}
+
+function showRecoveryMessage(message) {
+  document.getElementById("recoveryMessage").textContent = message;
+}
+
+function generateRecoveryCode() {
+  const values = new Uint32Array(1);
+
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(values);
+    return String(values[0] % 1000000).padStart(6, "0");
+  }
+
+  return String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+}
+
+function issueRecoveryCode() {
+  recoveryCode = generateRecoveryCode();
+  recoveryExpiry = Date.now() + 5 * 60 * 1000;
+  recoveryAttempts = 0;
+  recoveryVerified = false;
+
+  document.getElementById("recoveryCodeDisplay").textContent =
+    recoveryCode;
+
+  document.getElementById("recoveryCodeInput").value = "";
+  document.getElementById("recoveryCodeSection").hidden = false;
+  document.getElementById("newRecoveryPasswordForm").hidden = true;
+
+  showRecoveryMessage(
+    "Verification code generated. Copy it and enter it below."
+  );
+}
+
+document.getElementById("showForgotPassword")
+  .addEventListener("click", () => {
+    document.getElementById("loginForm").hidden = true;
+    document.getElementById("registerForm").hidden = true;
+
+    resetRecoveryState();
+    forgotPasswordPanel.hidden = false;
+  });
+
+document.getElementById("backToLoginBtn")
+  .addEventListener("click", () => {
+    resetRecoveryState();
+    forgotPasswordPanel.hidden = true;
+    showAuthForm("login");
+  });
+
+// CHECK REGISTERED EMAIL AND GENERATE CODE
+
+document.getElementById("recoveryEmailForm")
+  .addEventListener("submit", event => {
+    event.preventDefault();
+
+    const email = document.getElementById("recoveryEmail")
+      .value.trim().toLowerCase();
+
+    const account = accounts.find(item =>
+      item.email === email && item.role === "student"
+    );
+
+    if (!account) {
+      showRecoveryMessage(
+        "No student account was found with that email address."
+      );
+      return;
+    }
+
+    recoveryAccount = account;
+    issueRecoveryCode();
+  });
+
+// COPY GENERATED CODE
+
+document.getElementById("copyRecoveryCodeBtn")
+  .addEventListener("click", async () => {
+    if (!recoveryCode || Date.now() > recoveryExpiry) {
+      showRecoveryMessage("This code has expired. Generate a new code.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(recoveryCode);
+      showRecoveryMessage("Verification code copied!");
+    } catch (error) {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = recoveryCode;
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+
+      const copied = document.execCommand("copy");
+      temporaryInput.remove();
+
+      showRecoveryMessage(
+        copied
+          ? "Verification code copied!"
+          : "Copy failed. Please select and copy the code manually."
+      );
+    }
+  });
+
+// GENERATE A NEW CODE
+
+document.getElementById("resendRecoveryCodeBtn")
+  .addEventListener("click", () => {
+    if (!recoveryAccount) {
+      showRecoveryMessage("Please enter your registered email first.");
+      return;
+    }
+
+    issueRecoveryCode();
+  });
+
+// VERIFY CODE
+
+document.getElementById("verifyRecoveryCodeForm")
+  .addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!recoveryAccount || !recoveryCode) {
+      showRecoveryMessage("Please generate a verification code first.");
+      return;
+    }
+
+    if (Date.now() > recoveryExpiry) {
+      recoveryCode = "";
+      showRecoveryMessage("Verification code expired. Generate a new one.");
+      return;
+    }
+
+    if (recoveryAttempts >= 5) {
+      recoveryCode = "";
+      showRecoveryMessage(
+        "Too many incorrect attempts. Generate a new verification code."
+      );
+      return;
+    }
+
+    const enteredCode =
+      document.getElementById("recoveryCodeInput").value.trim();
+
+    if (enteredCode !== recoveryCode) {
+      recoveryAttempts++;
+
+      showRecoveryMessage(
+        "Incorrect code. Attempts remaining: " +
+        (5 - recoveryAttempts)
+      );
+
+      if (recoveryAttempts >= 5) {
+        recoveryCode = "";
+      }
+
+      return;
+    }
+
+    recoveryVerified = true;
+    recoveryCode = "";
+
+    document.getElementById("recoveryCodeSection").hidden = true;
+    document.getElementById("newRecoveryPasswordForm").hidden = false;
+
+    showRecoveryMessage(
+      "Code verified! You can now create a new password."
+    );
+  });
+
+// SAVE NEW PASSWORD
+
+document.getElementById("newRecoveryPasswordForm")
+  .addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!recoveryVerified || !recoveryAccount) {
+      showRecoveryMessage("Please verify your code first.");
+      return;
+    }
+
+    const newPassword =
+      document.getElementById("newRecoveryPassword").value;
+
+    const confirmPassword =
+      document.getElementById("confirmRecoveryPassword").value;
+
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      showRecoveryMessage(
+        "Password must contain 6 to 128 characters."
+      );
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showRecoveryMessage("Passwords do not match.");
+      return;
+    }
+
+    const oldPassword = recoveryAccount.password;
+
+    try {
+      recoveryAccount.password = newPassword;
+      saveAccounts();
+
+      resetRecoveryState();
+      forgotPasswordPanel.hidden = true;
+      showAuthForm("login");
+
+      document.getElementById("loginEmail").value =
+        recoveryAccount.email;
+
+      document.getElementById("loginPassword").value = "";
+
+      showAuthMessage(
+        "loginMessage",
+        "Password changed successfully! You can now log in."
+      );
+
+      recoveryAccount = null;
+
+    } catch (error) {
+      recoveryAccount.password = oldPassword;
+
+      console.error("Password recovery failed:", error);
+      showRecoveryMessage(
+        "Unable to save your new password. Please try again."
+      );
+    }
+  });
 
 // STUDENT REGISTRATION
 document.getElementById("registerForm").addEventListener("submit", event => {
