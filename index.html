@@ -8131,6 +8131,214 @@ function renderAll() {
   document.getElementById("gardenTheme").value = game.gardenTheme;
 }
 
+  // STUDYQUEST DATA BACKUP - EXPORT
+
+document.getElementById("exportBackupBtn").addEventListener("click", () => {
+  if (!currentAccount || currentAccount.role !== "student") {
+    showToast("Only student accounts can export backups.");
+    return;
+  }
+
+  try {
+    const prefix = "studyquest_account_" + currentAccount.id + "_";
+    const savedData = {};
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+
+      if (key && key.startsWith(prefix)) {
+        savedData[key.slice(prefix.length)] = localStorage.getItem(key);
+      }
+    }
+
+    const backup = {
+      format: "StudyQuestBackup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      account: {
+        email: currentAccount.email
+      },
+      game: game,
+      storage: savedData
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "StudyQuest_Backup_" +
+      new Date().toISOString().slice(0, 10) + ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    showToast("Your StudyQuest backup was downloaded!");
+  } catch (error) {
+    console.error("Backup export failed:", error);
+    showToast("Unable to create backup. Please try again.");
+  }
+});
+
+  // STUDYQUEST DATA BACKUP - IMPORT
+
+document.getElementById("importBackupBtn").addEventListener("click", () => {
+  if (!currentAccount || currentAccount.role !== "student") {
+    showToast("Only student accounts can restore backups.");
+    return;
+  }
+
+  document.getElementById("backupFileInput").click();
+});
+
+document.getElementById("backupFileInput").addEventListener("change", async event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error("Backup file is too large. Maximum size is 10 MB.");
+    }
+
+    const backupText = await file.text();
+    const backup = JSON.parse(backupText);
+
+    if (
+      backup.format !== "StudyQuestBackup" ||
+      backup.version !== 1 ||
+      !backup.account ||
+      !backup.game ||
+      typeof backup.game !== "object" ||
+      Array.isArray(backup.game) ||
+      !Array.isArray(backup.game.tasks) ||
+      !backup.storage ||
+      typeof backup.storage !== "object" ||
+      Array.isArray(backup.storage)
+    ) {
+      throw new Error("Invalid or unsupported backup file.");
+    }
+
+    if (
+      typeof backup.account.email !== "string" ||
+      backup.account.email.trim().toLowerCase() !==
+        currentAccount.email.trim().toLowerCase()
+    ) {
+      throw new Error("This backup belongs to a different account.");
+    }
+
+    const entries = Object.entries(backup.storage);
+
+    if (entries.length > 200) {
+      throw new Error("Backup contains too many saved records.");
+    }
+
+    let totalSize = 0;
+
+    for (const [key, value] of entries) {
+      if (
+        !key ||
+        typeof key !== "string" ||
+        key.length > 200 ||
+        ["__proto__", "constructor", "prototype"].includes(key) ||
+        typeof value !== "string"
+      ) {
+        throw new Error("Backup contains invalid saved data.");
+      }
+
+      totalSize += key.length + value.length;
+
+      if (totalSize > 8 * 1024 * 1024) {
+        throw new Error("Backup data exceeds the allowed size.");
+      }
+    }
+
+    const confirmed = confirm(
+      "Restore this StudyQuest backup?\n\n" +
+      "Your current progress will be replaced by the backup data."
+    );
+
+    if (!confirmed) return;
+
+    const prefix = "studyquest_account_" + currentAccount.id + "_";
+    const oldStorage = {};
+    const oldGame = game;
+    const oldAccountGame = currentAccount.game;
+    const oldAccountName = currentAccount.name;
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+
+      if (key && key.startsWith(prefix)) {
+        oldStorage[key] = localStorage.getItem(key);
+      }
+    }
+
+    const restoredGame = prepareGameData(backup.game);
+
+    try {
+      Object.keys(oldStorage).forEach(key => {
+        localStorage.removeItem(key);
+      });
+
+      entries.forEach(([key, value]) => {
+        localStorage.setItem(prefix + key, value);
+      });
+
+      game = restoredGame;
+      currentAccount.game = restoredGame;
+      currentAccount.name = restoredGame.name || oldAccountName;
+
+      saveAccounts();
+      renderAll();
+
+      const playerName = document.getElementById("playerName");
+
+      if (playerName) {
+        playerName.value = game.name;
+      }
+
+      document.getElementById("pageTitle").textContent =
+        "Welcome back, " + game.name + "! 👋";
+
+      showToast("StudyQuest progress restored successfully!");
+    } catch (restoreError) {
+      Object.keys(oldStorage).forEach(key => {
+        localStorage.removeItem(key);
+      });
+
+      Object.entries(oldStorage).forEach(([key, value]) => {
+        localStorage.setItem(key, value);
+      });
+
+      game = oldGame;
+      currentAccount.game = oldAccountGame;
+      currentAccount.name = oldAccountName;
+
+      try {
+        saveAccounts();
+      } catch (rollbackError) {
+        console.error("Backup rollback failed:", rollbackError);
+      }
+
+      throw restoreError;
+    }
+
+  } catch (error) {
+    console.error("Backup import failed:", error);
+    showToast(error.message || "Unable to restore backup.");
+  } finally {
+    event.target.value = "";
+  }
+});
+  
 restoreAccountSession();
   setInterval(() => {
   if (currentAccount && currentAccount.role === "student") {
