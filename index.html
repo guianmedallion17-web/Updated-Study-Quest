@@ -198,6 +198,35 @@ h1,h2,h3,p { overflow-wrap: anywhere; }
 }
   
 .card h3 { margin: 0 0 14px; font-size: 16px; }
+
+/* DETAILED PROGRESS REPORT */
+.report-intro{background:linear-gradient(115deg,#173d29,#286742 65%,#4a8550);color:white;border-radius:18px;padding:22px;margin-bottom:18px}
+.report-intro p{color:#e0eee1;margin:7px 0 0;line-height:1.5}
+.report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.report-toolbar select{width:auto;min-width:145px}
+.report-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.report-stat{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:17px;min-width:0}
+.report-stat-label{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.7px}
+.report-stat-value{font-size:clamp(22px,3vw,30px);font-weight:850;margin:9px 0 4px}
+.report-stat-note{color:var(--muted);font-size:12px;line-height:1.4}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.report-panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:20px;min-width:0}
+.report-panel h3{margin:0 0 5px}
+.report-subtitle{color:var(--muted);font-size:12px;margin:0 0 17px;line-height:1.5}
+.report-bar-list{display:grid;gap:13px}
+.report-bar-row{display:grid;grid-template-columns:minmax(72px,105px) minmax(0,1fr) 38px;align-items:center;gap:9px;font-size:12px}
+.report-bar-track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.report-bar-fill{height:100%;background:var(--green2);border-radius:99px;transition:width .25s ease}
+.report-empty{color:var(--muted);background:var(--panel2);border-radius:12px;padding:14px;font-size:13px;line-height:1.5}
+.report-insight{background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:14px;margin-top:10px;font-size:13px;line-height:1.55}
+.report-timeline{display:grid;gap:12px}
+.report-timeline-item{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:start}
+.report-timeline-dot{width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 4px var(--panel2)}
+.report-timeline-item strong{display:block;font-size:13px}
+.report-timeline-item small{color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.report-footnote{color:var(--muted);font-size:11px;line-height:1.5;margin-top:16px}
+@media(max-width:1050px){.report-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.report-grid{grid-template-columns:1fr}.report-stat-grid{gap:9px}.report-stat{padding:13px}}
 .hero {
   background: linear-gradient(115deg,#173d29,#286742 65%,#4a8550);
   color: white;
@@ -2296,6 +2325,7 @@ body.auth-locked .global-study-companion {
       <button class="nav-btn" data-view="greenImpact"><span class="nav-icon">♣</span> Our Green Impact</button>
       <button class="nav-btn" data-view="focus"><span class="nav-icon">◷</span> Focus Room</button>
       <button class="nav-btn" data-view="achievements"><span class="nav-icon">♜</span> Achievements</button>
+      <button class="nav-btn" data-view="progress"><span class="nav-icon">▥</span> Progress Report</button>
       <button class="nav-btn" data-view="leaderboard"><span class="nav-icon">♕</span> Student Leaderboard</button>
       <button class="nav-btn" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
     </nav>
@@ -2357,7 +2387,15 @@ body.auth-locked .global-study-companion {
     </div>
   </div>
 
-<div class="card" data-dashboard-view="leaderboard" style="margin-top:24px">
+  <div class="card" style="margin:0 0 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0 0 5px">📊 Want to see your full progress?</h2>
+      <p class="muted" style="margin:0">Explore your learning trends, quiz performance, and study consistency.</p>
+    </div>
+    <button class="btn" type="button" id="openProgressReport">View Detailed Report →</button>
+  </div>
+
+  <div class="card" data-dashboard-view="leaderboard" style="margin-top:24px">
     <div class="section-heading">
       <div>
         <h2>🏆 Student Leaderboard</h2>
@@ -2435,6 +2473,65 @@ body.auth-locked .global-study-companion {
 </section>
 
   
+<!-- DETAILED PROGRESS REPORT -->
+<section class="view" id="progress">
+  <div class="report-intro">
+    <div class="eyebrow" style="color:#c8e5c8">YOUR LEARNING JOURNEY</div>
+    <h2 style="margin:7px 0 0">Progress Report</h2>
+    <p>Understand your learning habits, review your performance, and see how far you've come.</p>
+  </div>
+
+  <div class="report-toolbar">
+    <div>
+      <h2 style="margin:0">Your Performance</h2>
+      <p class="muted" style="margin:5px 0 0;font-size:13px">Your report updates as you use StudyQuest.</p>
+    </div>
+    <select id="progressReportRange" aria-label="Progress report date range">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="all">All recorded time</option>
+    </select>
+  </div>
+
+  <div class="report-stat-grid">
+    <div class="report-stat"><div class="report-stat-label">TASK COMPLETION</div><div class="report-stat-value" id="reportTaskRate">0%</div><div class="report-stat-note" id="reportTaskNote">0 of 0 tasks completed</div></div>
+    <div class="report-stat"><div class="report-stat-label">QUIZ ACCURACY</div><div class="report-stat-value" id="reportQuizAccuracy">—</div><div class="report-stat-note" id="reportQuizNote">No quiz answers recorded</div></div>
+    <div class="report-stat"><div class="report-stat-label">FOCUS SESSIONS</div><div class="report-stat-value" id="reportFocusSessions">0</div><div class="report-stat-note" id="reportFocusNote">0 minutes of focused study</div></div>
+    <div class="report-stat"><div class="report-stat-label">ACHIEVEMENTS</div><div class="report-stat-value" id="reportAchievementCount">0</div><div class="report-stat-note" id="reportAchievementNote">Rewards unlocked</div></div>
+  </div>
+
+  <div class="report-grid">
+    <div class="report-panel">
+      <h3>📚 Task Completion Trends</h3>
+      <p class="report-subtitle">Task completions across the selected time range.</p>
+      <div class="report-bar-list" id="reportTaskTrend"></div>
+    </div>
+    <div class="report-panel">
+      <h3>🧠 Quiz Performance</h3>
+      <p class="report-subtitle">Your correct-answer rate across recorded quizzes.</p>
+      <div class="report-bar-list" id="reportQuizTrend"></div>
+      <div id="reportDifficultyBreakdown" style="margin-top:18px"></div>
+    </div>
+    <div class="report-panel">
+      <h3>⏱ Study Consistency</h3>
+      <p class="report-subtitle">Days with recorded StudyQuest activity in the selected period.</p>
+      <div id="reportConsistency"></div>
+    </div>
+    <div class="report-panel">
+      <h3>🏅 Achievement Milestones</h3>
+      <p class="report-subtitle">Your unlocked rewards and their recorded dates.</p>
+      <div class="report-timeline" id="reportAchievementTimeline"></div>
+    </div>
+    <div class="report-panel" style="grid-column:1/-1">
+      <h3>💡 Learning Insights</h3>
+      <p class="report-subtitle">Observations based on your recorded activity.</p>
+      <div id="reportLearningInsights"></div>
+    </div>
+  </div>
+  <p class="report-footnote" id="reportDataNote"></p>
+</section>
+
 <!-- STUDENT LEADERBOARD PAGE -->
 <section class="view" id="leaderboard">
   <div class="section-heading">
@@ -3426,6 +3523,7 @@ function newGame() {
     quizCorrect: 0,
     quizAnswered: [],
     achievementRewards: [],
+    progressEvents: [],
     lastLoginDate: localDate()
   };
 }
@@ -3499,7 +3597,15 @@ function prepareGameData(saved) {
 
 achievementRewards: Array.isArray(saved.achievementRewards)
   ? [...new Set(saved.achievementRewards.filter(item => typeof item === "string"))]
-  : []
+  : [],
+    progressEvents: Array.isArray(saved.progressEvents)
+      ? saved.progressEvents.filter(item =>
+          item && typeof item === "object" &&
+          typeof item.type === "string" &&
+          typeof item.date === "string" &&
+          !Number.isNaN(Date.parse(item.date))
+        ).slice(-1000)
+      : []
   };
 }
 
@@ -3606,6 +3712,18 @@ function getXPToNext() {
 }
 
 
+function recordProgressEvent(type, details = {}) {
+  if (!Array.isArray(game.progressEvents)) game.progressEvents = [];
+  game.progressEvents.push({
+    type,
+    date: new Date().toISOString(),
+    ...details
+  });
+  if (game.progressEvents.length > 1000) {
+    game.progressEvents = game.progressEvents.slice(-1000);
+  }
+}
+
 function awardXP(amount, message) {
   if (
     !Number.isSafeInteger(amount) ||
@@ -3619,6 +3737,7 @@ function awardXP(amount, message) {
   const before = getLevel();
 
   game.xp = safeProgressNumber(game.xp) + amount;
+  recordProgressEvent("xp_earned", { amount, reason: String(message || "XP reward").slice(0,100) });
 
   save();
   renderAll();
@@ -3659,6 +3778,7 @@ const viewTitles = {
   quiz:"Quiz Arena",
   focus:"Focus Room",
   achievements:"Achievement Hall",
+  progress:"Progress Report",
   leaderboard:"Student Leaderboard",
   settings:"Settings & Profile"
 };
@@ -3717,6 +3837,8 @@ document.getElementById("heroQuestBtn").addEventListener("click", () => openView
 document.getElementById("allTasksBtn").addEventListener("click", () => openView("tasks"));
 document.getElementById("allQuestsBtn").addEventListener("click", () => openView("quests"));
 document.getElementById("gardenBtn").addEventListener("click", () => openView("garden"));
+document.getElementById("openProgressReport").addEventListener("click", () => openView("progress"));
+document.getElementById("progressReportRange").addEventListener("change", renderProgressReport);
 
 // ===============================
 // THEME
@@ -5235,6 +5357,12 @@ if (card.type === "typed" && !isCorrect) {
   correct: isCorrect,
   source: "arena"
 });
+recordProgressEvent("quiz_answer", {
+  correct: isCorrect,
+  source: "arena",
+  difficulty: arenaCurrentSession?.difficulty || document.getElementById("arenaDifficulty").value,
+  topic: String(arenaCurrentSession?.topic || "Quiz Arena").slice(0,120)
+});
 save();
 renderQuests();
   
@@ -5732,6 +5860,7 @@ function startTimer() {
         game.focusSessions++;
         game.focusMinutes += 25;
         game.lastFocusDate = localDate();
+        recordProgressEvent("focus_session", { minutes: 25 });
         save();
         awardXP(25,"Focus session complete!");
         renderAll();
@@ -6245,6 +6374,11 @@ function renderAchievements() {
       ) {
         game.achievementRewards.push(achievement.id);
         game.xp = safeProgressNumber(game.xp) + achievement.reward;
+        recordProgressEvent("achievement_unlocked", {
+          achievementId: achievement.id,
+          name: achievement.name,
+          reward: achievement.reward
+        });
 
         newlyRewarded.push(achievement);
         hasNewReward = true;
@@ -7179,9 +7313,12 @@ function displayStudyQuiz(task) {
         );
 
         if (selected) {
-          game.quizAnswered.push({
-            date: localDate(),
-            correct: Number(selected.value) === answerKey[index]
+          const answerCorrect = Number(selected.value) === answerKey[index];
+          game.quizAnswered.push({ date: localDate(), correct: answerCorrect });
+          recordProgressEvent("quiz_answer", {
+            correct: answerCorrect,
+            source: "task",
+            topic: String(task.title || "My Tasks").slice(0,120)
           });
         }
       });
@@ -7216,10 +7353,15 @@ if (task.verified && !task.done) {
   task.done = true;
   task.completedDate = localDate();
   game.completedTotal++;
+  recordProgressEvent("task_completed", {
+    taskId: String(task.id),
+    title: String(task.title || task.name || "Completed task").slice(0,120)
+  });
 
   if (!task.rewarded) {
     task.rewarded = true;
     game.xp += 30;
+    recordProgressEvent("xp_earned", { amount: 30, reason: "Task completed" });
   }
 }
 
@@ -8459,6 +8601,146 @@ width:100%;
 }
 
   
+function renderProgressReport() {
+  const rangeSelect = document.getElementById("progressReportRange");
+  if (!rangeSelect) return;
+
+  const rangeValue = rangeSelect.value || "30";
+  const now = new Date();
+  const cutoff = rangeValue === "all"
+    ? new Date(0)
+    : new Date(now.getTime() - Number(rangeValue) * 86400000);
+  const allEvents = Array.isArray(game.progressEvents) ? game.progressEvents : [];
+  const events = allEvents.filter(event => {
+    const date = new Date(event.date);
+    return !Number.isNaN(date.getTime()) && date >= cutoff && date <= now;
+  });
+
+  const tasks = Array.isArray(game.tasks) ? game.tasks : [];
+  const completedTasks = tasks.filter(task => task.done);
+  const taskRate = tasks.length ? Math.round(completedTasks.length / tasks.length * 100) : 0;
+  const quizEvents = events.filter(event => event.type === "quiz_answer");
+  const legacyQuiz = quizEvents.length ? [] : (Array.isArray(game.quizAnswered) ? game.quizAnswered : []).filter(item => {
+    if (!item || typeof item.correct !== "boolean" || typeof item.date !== "string") return false;
+    const date = new Date(item.date + "T12:00:00");
+    return !Number.isNaN(date.getTime()) && date >= cutoff && date <= now;
+  });
+  const quizTotal = quizEvents.length + legacyQuiz.length;
+  const quizCorrect = quizEvents.filter(event => event.correct === true).length + legacyQuiz.filter(item => item.correct).length;
+  const quizAccuracy = quizTotal ? Math.round(quizCorrect / quizTotal * 100) : null;
+
+  document.getElementById("reportTaskRate").textContent = taskRate + "%";
+  document.getElementById("reportTaskNote").textContent = completedTasks.length + " of " + tasks.length + " current tasks completed";
+  document.getElementById("reportQuizAccuracy").textContent = quizAccuracy === null ? "—" : quizAccuracy + "%";
+  document.getElementById("reportQuizNote").textContent = quizTotal + " answers recorded · " + quizCorrect + " correct";
+  document.getElementById("reportFocusSessions").textContent = game.focusSessions || 0;
+  document.getElementById("reportFocusNote").textContent = (game.focusMinutes || 0) + " total focus minutes";
+  document.getElementById("reportAchievementCount").textContent = (game.achievementRewards || []).length;
+  document.getElementById("reportAchievementNote").textContent = "Rewards unlocked";
+
+  // Include older task completions only when the app has a saved completion date.
+  const trackedTaskIds = new Set(allEvents.filter(event => event.type === "task_completed").map(event => String(event.taskId)));
+  const taskHistory = events.filter(event => event.type === "task_completed");
+  completedTasks.forEach(task => {
+    if (task.completedDate && !trackedTaskIds.has(String(task.id))) {
+      const date = new Date(task.completedDate + "T12:00:00");
+      if (!Number.isNaN(date.getTime()) && date >= cutoff && date <= now) {
+        taskHistory.push({ date: date.toISOString(), title: task.title || task.name || "Completed task" });
+      }
+    }
+  });
+
+  const trendDays = rangeValue === "all" ? 90 : Number(rangeValue);
+  const trendStart = new Date(now.getTime() - trendDays * 86400000);
+  const bucketCount = rangeValue === "7" ? 7 : 4;
+  const bucketSize = trendDays / bucketCount;
+  const trendRows = Array.from({ length: bucketCount }, (_, index) => {
+    const start = new Date(trendStart.getTime() + index * bucketSize * 86400000);
+    const end = index === bucketCount - 1
+      ? new Date(now.getTime() + 1)
+      : new Date(trendStart.getTime() + (index + 1) * bucketSize * 86400000);
+    const count = taskHistory.filter(event => {
+      const date = new Date(event.date);
+      return date >= start && date < end;
+    }).length;
+    const label = rangeValue === "7"
+      ? start.toLocaleDateString(undefined, { weekday: "short" })
+      : rangeValue === "30" ? "Week " + (index + 1) : "Period " + (index + 1);
+    return { label, value: count };
+  });
+  const maxTasks = Math.max(1, ...trendRows.map(row => row.value));
+  document.getElementById("reportTaskTrend").innerHTML = taskHistory.length
+    ? trendRows.map(row => '<div class="report-bar-row"><span>' + row.label + '</span><div class="report-bar-track"><div class="report-bar-fill" style="width:' + (row.value/maxTasks*100) + '%"></div></div><strong>' + row.value + '</strong></div>').join("")
+    : '<div class="report-empty">Task completion history will appear here as you complete tasks. Older tasks without a saved completion date cannot be placed on the timeline.</div>';
+
+  const quizTrend = document.getElementById("reportQuizTrend");
+  const difficultyBox = document.getElementById("reportDifficultyBreakdown");
+  if (quizTotal) {
+    const arena = quizEvents.filter(event => event.source === "arena");
+    const taskTests = quizEvents.filter(event => event.source === "task");
+    const rows = [
+      { label: "All answers", value: quizAccuracy },
+      { label: "Quiz Arena", value: arena.length ? Math.round(arena.filter(event => event.correct).length / arena.length * 100) : null },
+      { label: "Task tests", value: (taskTests.length + legacyQuiz.length) ? Math.round((taskTests.filter(event => event.correct).length + legacyQuiz.filter(item => item.correct).length) / (taskTests.length + legacyQuiz.length) * 100) : null }
+    ];
+    quizTrend.innerHTML = rows.map(row => '<div class="report-bar-row"><span>' + row.label + '</span><div class="report-bar-track"><div class="report-bar-fill" style="width:' + (row.value || 0) + '%"></div></div><strong>' + (row.value === null ? "—" : row.value + "%") + '</strong></div>').join("");
+
+    const difficultyEvents = arena.filter(event => ["easy","medium","hard"].includes(event.difficulty));
+    difficultyBox.innerHTML = difficultyEvents.length
+      ? '<p class="report-subtitle" style="margin:0 0 10px">Quiz Arena accuracy by difficulty</p>' + ["easy","medium","hard"].map(level => {
+          const group = difficultyEvents.filter(event => event.difficulty === level);
+          const rate = group.length ? Math.round(group.filter(event => event.correct).length / group.length * 100) : null;
+          return '<div class="report-bar-row" style="margin-top:9px"><span>' + level[0].toUpperCase() + level.slice(1) + '</span><div class="report-bar-track"><div class="report-bar-fill" style="width:' + (rate || 0) + '%"></div></div><strong>' + (rate === null ? "—" : rate + "%") + '</strong></div>';
+        }).join("")
+      : '<div class="report-empty">Difficulty breakdown will appear as you answer new Quiz Arena questions.</div>';
+  } else {
+    quizTrend.innerHTML = '<div class="report-empty">Complete a practice test or Quiz Arena question to start building your quiz report.</div>';
+    difficultyBox.innerHTML = "";
+  }
+
+  const activeDates = new Set(events.map(event => new Date(event.date).toLocaleDateString()));
+  const activeDays = activeDates.size;
+  const dayLimit = rangeValue === "all" ? 30 : Number(rangeValue);
+  const consistencyPercent = Math.min(100, Math.round(activeDays / dayLimit * 100));
+  document.getElementById("reportConsistency").innerHTML =
+    '<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:9px"><strong>' + activeDays + ' active days</strong><span class="muted">' + (rangeValue === "all" ? "recorded activity" : "in selected period") + '</span></div>' +
+    '<div class="report-bar-track" style="height:13px"><div class="report-bar-fill" style="width:' + consistencyPercent + '%"></div></div>' +
+    '<p class="report-subtitle" style="margin:10px 0 0">Activity is counted when you complete tasks, answer quiz questions, finish focus sessions, or unlock achievements.</p>';
+
+  const achievementEvents = events.filter(event => event.type === "achievement_unlocked").sort((a,b) => new Date(b.date) - new Date(a.date));
+  const allTrackedAchievementIds = new Set(allEvents.filter(event => event.type === "achievement_unlocked").map(event => event.achievementId));
+  const olderAchievementIds = (game.achievementRewards || []).filter(id => !allTrackedAchievementIds.has(id));
+  const timelineHTML = achievementEvents.map(event =>
+    '<div class="report-timeline-item"><span class="report-timeline-dot"></span><div><strong>' + escapeHTML(event.name || "Achievement unlocked") + '</strong><small>' + new Date(event.date).toLocaleString() + ' · +' + (Number(event.reward) || 0) + ' XP</small></div></div>'
+  ).join("");
+  document.getElementById("reportAchievementTimeline").innerHTML = (timelineHTML || "") +
+    (olderAchievementIds.length ? '<div class="report-empty">' + olderAchievementIds.length + ' achievement(s) were unlocked before detailed dates were recorded. Their exact unlock dates are unavailable.</div>' : "") ||
+    '<div class="report-empty">Unlock an achievement to see it in your milestone timeline.</div>';
+
+  const insights = [];
+  if (tasks.length) {
+    insights.push(completedTasks.length === tasks.length
+      ? "All of your current tasks are completed. Great work keeping your mission board clear!"
+      : (tasks.length - completedTasks.length) + " of your current tasks are still unfinished. Try choosing one small task to work on next.");
+  } else {
+    insights.push("Add your first task to start receiving task-progress insights.");
+  }
+  if (quizTotal >= 3) {
+    insights.push(quizAccuracy >= 80
+      ? "Your quiz accuracy is " + quizAccuracy + "%. You're showing a strong understanding of the material."
+      : "Your quiz accuracy is " + quizAccuracy + "%. Reviewing missed questions may help strengthen your understanding.");
+  } else {
+    insights.push("Answer a few more quiz questions to unlock a more useful performance observation.");
+  }
+  insights.push(activeDays >= 5
+    ? "You recorded activity on " + activeDays + " days in this period. Keep building a steady learning routine."
+    : "Your activity history is still growing. Short, regular study sessions can help build consistency.");
+  document.getElementById("reportLearningInsights").innerHTML = insights.map(message => '<div class="report-insight">' + escapeHTML(message) + '</div>').join("");
+
+  document.getElementById("reportDataNote").textContent =
+    "Data note: Older quiz answers and task completion dates are included when available. Detailed focus-session and achievement dates, plus Quiz Arena difficulty breakdowns, are recorded from this update onward. Older focus totals cannot be assigned to specific dates. The all-time task trend displays the most recent 90 days.";
+}
+
 function renderAll() {
   renderGreenImpact();
   refreshDailyQuests();
@@ -8468,6 +8750,7 @@ function renderAll() {
   renderQuests();
   renderGarden();
   renderAchievements();
+  renderProgressReport();
   document.getElementById("gardenTheme").value = game.gardenTheme;
 }
 
