@@ -1947,9 +1947,10 @@ body.auth-locked .global-study-companion {
   <button type="button" id="showForgotPassword">
     Forgot Password?
   </button>
-      </div>
+            </div>
+    </form>
 
-      <div id="forgotPasswordPanel" class="auth-form" hidden>
+    <div id="forgotPasswordPanel" class="auth-form" hidden>
   <h2>Forgot Password?</h2>
   <p class="muted">Recover your StudyQuest account by following the steps below.</p>
 
@@ -7738,7 +7739,9 @@ document.getElementById("newRecoveryPasswordForm")
 
     const oldPassword = recoveryAccount.password;
 
-    try {
+        try {
+      const recoveredEmail = recoveryAccount.email;
+
       recoveryAccount.password = newPassword;
       saveAccounts();
 
@@ -7747,7 +7750,7 @@ document.getElementById("newRecoveryPasswordForm")
       showAuthForm("login");
 
       document.getElementById("loginEmail").value =
-        recoveryAccount.email;
+        recoveredEmail;
 
       document.getElementById("loginPassword").value = "";
 
@@ -7756,9 +7759,18 @@ document.getElementById("newRecoveryPasswordForm")
         "Password changed successfully! You can now log in."
       );
 
-      recoveryAccount = null;
-
     } catch (error) {
+      if (recoveryAccount) {
+        recoveryAccount.password = oldPassword;
+      }
+
+      console.error("Password recovery failed:", error);
+      showRecoveryMessage(
+        "Unable to save your new password. Please try again."
+      );
+        }
+
+  } catch (error) {
       recoveryAccount.password = oldPassword;
 
       console.error("Password recovery failed:", error);
