@@ -823,6 +823,65 @@ body.dark .quiz-option.wrong { background:#542c2b; color:#ffdfd9; }
   font-size: 14px;
 }
 
+  /* Gentle task reminder popup */
+.task-reminder-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.task-reminder-popup {
+  width: 100%;
+  max-width: 380px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 12px 40px #0002;
+  animation: taskNoticeAppear 0.25s ease-out;
+}
+
+.task-reminder-popup .reminder-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.task-reminder-popup h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+}
+
+.task-reminder-popup p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.task-reminder-okay {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--green);
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.task-reminder-okay:hover {
+  opacity: 0.88;
+}
+
 @keyframes taskNoticeAppear {
   from {
     opacity: 0;
