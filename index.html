@@ -3786,6 +3786,79 @@ document.getElementById("newMotivationBtn").addEventListener("click", function()
 
 renderDailyMotivation();
 
+  
+function renderTaskReminders() {
+  const reminderCard = document.getElementById("taskReminderCard");
+  const reminderList = document.getElementById("taskReminderList");
+
+  if (!reminderCard || !reminderList) return;
+
+  const today = localDate();
+
+  const pendingTasks = game.tasks.filter(
+    task => !task.done && task.date
+  );
+
+  const reminders = pendingTasks
+    .filter(task => {
+      const daysUntilDue = Math.round(
+        (new Date(task.date + "T12:00:00") -
+         new Date(today + "T12:00:00")) / 86400000
+      );
+
+      return daysUntilDue <= 3;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (!reminders.length) {
+    reminderCard.style.display = "none";
+    reminderList.innerHTML = "";
+    return;
+  }
+
+  reminderCard.style.display = "block";
+
+  reminderList.innerHTML = reminders.map(task => {
+    const daysUntilDue = Math.round(
+      (new Date(task.date + "T12:00:00") -
+       new Date(today + "T12:00:00")) / 86400000
+    );
+
+    let label = "";
+    let color = "";
+
+    if (daysUntilDue < 0) {
+      label = `⚠ Overdue by ${Math.abs(daysUntilDue)} day(s)`;
+      color = "#dc2626";
+    } else if (daysUntilDue === 0) {
+      label = "📅 Due today";
+      color = "#d97706";
+    } else if (daysUntilDue === 1) {
+      label = "⏰ Due tomorrow";
+      color = "#d97706";
+    } else {
+      label = `📆 Due in ${daysUntilDue} days`;
+      color = "#15803d";
+    }
+
+    return `
+      <div style="
+        padding:12px;
+        margin-bottom:10px;
+        border:1px solid var(--border);
+        border-radius:12px;
+      ">
+        <div style="font-weight:600;margin-bottom:5px">
+          ${escapeHTML(task.title)}
+        </div>
+        <div style="color:${color};font-size:13px;font-weight:600">
+          ${label}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+  
 
 function renderTasks() {
   const dashboard = document.getElementById("dashboardTasks");
