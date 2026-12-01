@@ -3939,7 +3939,56 @@ function renderTaskReminders() {
       </div>
     `;
   }).join("");
+
+  showTaskReminderPopup(reminders.length);
 }
+}
+
+  function showTaskReminderPopup(reminderCount) {
+  if (!reminderCount || !currentAccount || currentAccount.role !== "student") {
+    return;
+  }
+
+  if (document.getElementById("gentleTaskReminder")) {
+    return;
+  }
+
+  const storageKey = accountStorageKey("taskReminderLastDismissed");
+  const lastDismissed = Number(localStorage.getItem(storageKey) || 0);
+  const twelveHours = 12 * 60 * 60 * 1000;
+
+  if (Date.now() - lastDismissed < twelveHours) {
+    return;
+  }
+
+  const overlay = document.createElement("div");
+  overlay.id = "gentleTaskReminder";
+  overlay.className = "task-reminder-overlay";
+
+  overlay.innerHTML = `
+    <div class="task-reminder-popup">
+      <div class="reminder-icon">🌿</div>
+      <h3>A Little Study Reminder</h3>
+      <p>
+        Just a gentle reminder that you have
+        <strong>${reminderCount}</strong>
+        task${reminderCount === 1 ? "" : "s"}
+        coming up or waiting for you.
+        Take things one step at a time. You've got this!
+      </p>
+      <button class="task-reminder-okay" type="button">
+        Okay, got it!
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector(".task-reminder-okay").addEventListener("click", () => {
+    localStorage.setItem(storageKey, String(Date.now()));
+    overlay.remove();
+  });
+  }
   
 
 function renderTasks() {
@@ -8008,6 +8057,11 @@ function renderAll() {
 }
 
 restoreAccountSession();
+  setInterval(() => {
+  if (currentAccount && currentAccount.role === "student") {
+    renderTaskReminders();
+  }
+}, 5 * 60 * 1000);
 </script>
 </body>
 </html>
