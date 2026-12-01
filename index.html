@@ -2988,6 +2988,35 @@ body.auth-locked .global-study-companion {
       <div class="profile-info"><strong>Appearance</strong><p>Switch between light and dark mode.</p></div>
       <button class="btn btn-outline" id="themeBtn2">Toggle theme</button>
     </div>
+    
+<div class="profile-row" style="margin-top:15px">
+  <div class="profile-info">
+    <strong>💾 Data Backup & Restore</strong>
+    <p class="muted">
+      Download your StudyQuest progress or restore it from a previous backup.
+    </p>
+  </div>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+  <button class="btn" type="button" id="exportBackupBtn">
+    Download Backup
+  </button>
+  <button class="btn btn-outline" type="button" id="importBackupBtn">
+    Restore Backup
+  </button>
+  <input
+    type="file"
+    id="backupFileInput"
+    accept=".json,application/json"
+    hidden
+  >
+</div>
+
+<p class="muted" style="margin-top:10px;font-size:12px">
+  Keep your downloaded backup file somewhere safe.
+</p>
+    
     <div class="profile-row">
       <div class="profile-info"><strong>Reset progress</strong><p>Erase tasks, XP, badges, and saved game data.</p></div>
       <button class="btn btn-danger" id="resetGame">Reset</button>
