@@ -2548,7 +2548,23 @@ body.auth-locked .global-study-companion {
   <option value="low">🟢 Low</option>
   </select>
 
- <div style="grid-column:1/-1">
+<div style="grid-column:1/-1">
+  <div role="alert" style="
+    background:#fff4d6;
+    border:2px solid #e5ad36;
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    color:#704b08;
+  ">
+    <strong style="font-size:15px;">📌 IMPORTANT: LESSON FILE REQUIRED</strong>
+    <p style="margin:6px 0 0;font-size:13px;">
+      You must upload a lesson file before adding a task.
+      StudyQuest will use your uploaded file to generate a 10-question quiz.
+      You must score at least 7/10 to complete the task and unlock its delete option.
+    </p>
+  </div>
+
   <label for="lessonFile">📄 Upload your lesson (TXT, PDF, or DOCX) *</label>
   <input
     id="lessonFile"
@@ -2557,8 +2573,7 @@ body.auth-locked .global-study-companion {
     style="width:100%;margin-top:8px"
     required
   >
-  <small class="muted">Uploading a lesson file is required. StudyQuest will use it to generate your 10-question practice test.</small>
- </div>
+</div>
 
   <button class="btn" type="submit">+ Add Task</button>
 </form>
@@ -3760,7 +3775,17 @@ document.getElementById("taskFilter").addEventListener("change", renderTasks);
 
 
 function deleteTask(id) {
+  const task = game.tasks.find(task => task.id === id);
+
+  if (!task) return;
+
+  if (task.verified !== true) {
+    showToast("🔒 You must pass this task's quiz with at least 7/10 before deleting it.");
+    return;
+  }
+
   if (!confirm("Delete this mission?")) return;
+
   game.tasks = game.tasks.filter(task => task.id !== id);
   save();
   renderAll();
@@ -3805,6 +3830,17 @@ function taskMarkup(task) {
               </div>`
             : ""
         }
+        <div class="task-meta" style="
+  margin-top:6px;
+  color:${task.verified ? "#16834a" : "#b7791f"};
+  font-weight:600;
+">
+  ${
+    task.verified
+      ? "🔓 Deletion unlocked · Quiz passed"
+      : "🔒 Deletion locked · Score at least 7/10 to unlock"
+  }
+</div>
 
         ${
           task.lessonText && !task.verified
@@ -3829,9 +3865,16 @@ function taskMarkup(task) {
         ${task.rewarded ? "✓ Earned" : "+30 XP"}
       </span>
 
-      <button class="delete-btn"
-        data-delete="${task.id}"
-        aria-label="Delete task">×</button>
+      <button
+  class="delete-btn"
+  data-delete="${task.id}"
+  aria-label="Delete task"
+  title="${task.verified ? "Delete task" : "Pass the quiz with at least 7/10 to unlock deletion"}"
+  ${task.verified ? "" : "disabled"}
+  style="
+    ${task.verified ? "" : "opacity:0.4;cursor:not-allowed;"}
+  "
+>×</button>
     </div>`;
 }
 
@@ -6460,7 +6503,17 @@ taskForm.addEventListener("submit", async event => {
   const fileInput = document.getElementById("lessonFile");
   const file = fileInput?.files?.[0];
 
-  if (!file) return;
+  if (!file) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  showTaskRejectionNotice(
+    "Please upload a lesson file before adding your task."
+  );
+
+  fileInput?.focus();
+  return;
+  }
 
   event.preventDefault();
   event.stopImmediatePropagation();
